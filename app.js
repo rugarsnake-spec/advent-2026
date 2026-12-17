@@ -1,5 +1,7 @@
-const WORKER_URL = "/api/upload";
-const TEST_MODE = true;
+// === НАСТРОЙКИ ===
+const YANDEX_TOKEN = "ВСТАВЬТЕ_СЮДА_ВАШ_ТОКЕН"; // начинается на y0_...
+const DISK_ROOT = "app:"; // "app:" если токен только для папки приложения, или "disk:/Адвент_2026" если полный доступ
+const TEST_MODE = true;   // поменяйте на false перед запуском, чтобы дни открывались по датам
 
 const DAYS_DATA = [
   {
@@ -270,6 +272,34 @@ function closeEnvelope() {
   setTimeout(() => overlay.classList.remove("visible"), 450);
 }
 
+// === ФУНКЦИИ ПРЯМОЙ РАБОТЫ С ЯНДЕКС.ДИСКОМ ===
+
+async function ensureYandexFolder(folderPath) {
+  const base = "https://" + "cloud-api.yandex.net/v1/disk/resources?path=";
+  const res = await fetch(base + encodeURIComponent(folderPath), {
+    method: "PUT",
+    headers: { "Authorization": `OAuth ${YANDEX_TOKEN}` }
+  });
+  // 201 = папка создана, 409 = папка уже существует (оба варианта нормальные)
+  if (!res.ok && res.status !== 409) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.message || `Не удалось создать папку (${res.status})`);
+  }
+}
+
+async function getYandexUploadUrl(filePath) {
+  const base = "https://" + "cloud-api.yandex.net/v1/disk/resources/upload?path=";
+  const res = await fetch(base + encodeURIComponent(filePath) + "&overwrite=true", {
+    method: "GET",
+    headers: { "Authorization": `OAuth ${YANDEX_TOKEN}` }
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.href) {
+    throw new Error(data.message || `Яндекс.Диск не выдал ссылку (${res.status})`);
+  }
+  return data.href;
+}
+
 function uploadFileWithProgress(url, file, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -296,6 +326,10 @@ async function handleReportSubmit() {
 
   if (!className) { showToast("Пожалуйста, выберите ваш класс!"); return; }
   if (!files || files.length === 0) { showToast("Прикрепите хотя бы одно фото или видео!"); return; }
+  if (!YANDEX_TOKEN || YANDEX_TOKEN.includes("ВСТАВЬТЕ")) {
+    showToast("Ошибка: не указан OAuth-токен Яндекс.Диска в app.js!");
+    return;
+  }
 
   const btn = document.getElementById("submitReportBtn");
   const pWrap = document.getElementById("progressWrap");
@@ -307,27 +341,38 @@ async function handleReportSubmit() {
   pFill.style.width = "0%";
 
   try {
+    pText.textContent = "Подготовка папок на Яндекс.Диске...";
+
+    // Очищаем названия папок от недопустимых символов
+    const safeDayFolder = selectedDay.folderName.replace(/[\/:*?"<>|]/g, "-");
+    const safeClassFolder = className.replace(/[\/:*?"<>|]/g, "-");
+
+    // 1. Создаем корневую папку (если используется disk:/...), папку дня и папку класса
+    if (DISK_ROOT !== "app:") {
+      await ensureYandexFolder(DISK_ROOT);
+    }
+    const dayPath = `${DISK_ROOT}/${safeDayFolder}`;
+    const classPath = `${dayPath}/${safeClassFolder}`;
+    await ensureYandexFolder(dayPath);
+    await ensureYandexFolder(classPath);
+
+    // 2. Если ученики написали комментарий — сохраняем его отдельным текстовым файлом
+    if (comment) {
+      const timeTag = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }).replace(":", "-");
+      const commentBlob = new Blob([`Класс: ${className}\nЗадание: ${selectedDay.title}\n\nКомментарий:\n${comment}`], { type: "text/plain;charset=utf-8" });
+      const commentUrl = await getYandexUploadUrl(`${classPath}/Комментарий_${timeTag}.txt`);
+      await uploadFileWithProgress(commentUrl, commentBlob);
+    }
+
+    // 3. Загружаем все прикрепленные фото и видео
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
-      pText.textContent = `Получение ссылки для файла ${i + 1} из ${files.length}...`;
+      pText.textContent = `Подготовка файла ${i + 1} из ${files.length}...`;
 
-      const res = await fetch(WORKER_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          dayFolder: selectedDay.folderName,
-          className: className,
-          fileName: file.name,
-          comment: i === 0 ? comment : ""
-        })
-      });
+      const safeFileName = `${Date.now()}_${file.name.replace(/[\\/:*?"<>|]/g, "_")}`;
+      const uploadUrl = await getYandexUploadUrl(`${classPath}/${safeFileName}`);
 
-      const data = await res.json();
-      if (!res.ok || !data.uploadUrl) {
-        throw new Error(data.error || "Сервер не выдал ссылку для загрузки");
-      }
-
-      await uploadFileWithProgress(data.uploadUrl, file, (pct) => {
+      await uploadFileWithProgress(uploadUrl, file, (pct) => {
         const totalPct = Math.round(((i + pct / 100) / files.length) * 100);
         pFill.style.width = totalPct + "%";
         pText.textContent = `Загрузка (${i + 1}/${files.length}): ${totalPct}%`;
@@ -337,8 +382,10 @@ async function handleReportSubmit() {
     pFill.style.width = "100%";
     pText.textContent = "✅ Отчёт успешно загружен на Яндекс.Диск!";
     showToast(`🎉 Отчёт класса ${className} успешно отправлен!`);
+    document.getElementById("commentInput").value = "";
     setTimeout(() => closeEnvelope(), 1500);
   } catch (err) {
+    console.error(err);
     pText.textContent = "❌ " + err.message;
     showToast("Ошибка: " + err.message);
     btn.disabled = false;
