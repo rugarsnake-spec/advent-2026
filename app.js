@@ -1,4 +1,4 @@
-const WORKER_URL = "https://advent-yandex-uploader.rugarsnake.workers.dev/";
+const WORKER_URL = "/api/upload";
 const TEST_MODE = true;
 
 const DAYS_DATA = [
