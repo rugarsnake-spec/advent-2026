@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Новогодний Адвент-календарь (5–11 классы)</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="snowCanvas"></canvas>
+
+  <div class="garland-bar" id="garlandBar"></div>
+
+  <!-- Русский новогодний декор на фоне (без Санта-Клаусов) -->
+  <div class="bg-decor">
+    <!-- Дед Мороз (слева внизу) -->
+    <svg class="hero-ded" viewBox="0 0 220 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="48" cy="245" rx="38" ry="45" fill="#991b1b" stroke="#fbbf24" stroke-width="2.5"/>
+      <path d="M35 205 L60 205 L54 192 L41 192 Z" fill="#b91c1c"/>
+      <path d="M36 205 Q48 212 60 205" stroke="#fbbf24" stroke-width="3" fill="none"/>
+      <rect x="36" y="182" width="22" height="14" rx="2" fill="#15803d"/>
+      <path d="M47 182 V196 M36 189 H58" stroke="#fbbf24" stroke-width="2"/>
+      <path d="M68 290 L82 145 L158 145 L172 290 Z" fill="#dc2626"/>
+      <path d="M114 145 H126 V290 H114 Z" fill="#f8fafc"/>
+      <rect x="65" y="278" width="110" height="14" rx="6" fill="#f8fafc"/>
+      <rect x="78" y="198" width="84" height="12" rx="4" fill="#fbbf24"/>
+      <rect x="112" y="196" width="16" height="16" rx="3" stroke="#92400e" stroke-width="2.5" fill="#fde047"/>
+      <path d="M84 150 L58 195 L74 203 L96 165 Z" fill="#dc2626"/>
+      <circle cx="64" cy="201" r="10" fill="#f8fafc"/>
+      <path d="M156 150 L185 188 L170 198 L145 165 Z" fill="#dc2626"/>
+      <circle cx="179" cy="195" r="10" fill="#f8fafc"/>
+      <line x1="184" y1="85" x2="176" y2="292" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="184" cy="80" r="10" fill="#38bdf8" stroke="#fde047" stroke-width="3"/>
+      <circle cx="120" cy="112" r="24" fill="#fed7aa"/>
+      <circle cx="112" cy="108" r="2.5" fill="#1e293b"/>
+      <circle cx="128" cy="108" r="2.5" fill="#1e293b"/>
+      <circle cx="120" cy="114" r="3.5" fill="#f87171"/>
+      <path d="M94 115 Q92 168 120 176 Q148 168 146 115 Q132 126 120 122 Q108 126 94 115 Z" fill="#ffffff"/>
+      <path d="M94 98 Q120 55 146 98 Z" fill="#dc2626"/>
+      <rect x="91" y="92" width="58" height="13" rx="6" fill="#ffffff"/>
+      <circle cx="120" cy="65" r="8" fill="#ffffff"/>
+    </svg>
+
+    <!-- Снегурочка (справа внизу) -->
+    <svg class="hero-sneg" viewBox="0 0 200 280" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M84 112 Q66 155 72 195" stroke="#facc15" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="72" cy="197" r="5" fill="#38bdf8"/>
+      <path d="M58 270 L76 135 L124 135 L142 270 Z" fill="#0284c7"/>
+      <path d="M95 135 H105 V270 H95 Z" fill="#f8fafc"/>
+      <rect x="55" y="258" width="90" height="13" rx="6" fill="#f8fafc"/>
+      <path d="M76 142 L60 185 L74 190 L86 155 Z" fill="#0284c7"/>
+      <path d="M124 142 L140 185 L126 190 L114 155 Z" fill="#0284c7"/>
+      <rect x="76" y="176" width="48" height="22" rx="11" fill="#ffffff" stroke="#bae6fd" stroke-width="2"/>
+      <circle cx="100" cy="105" r="21" fill="#ffedd5"/>
+      <circle cx="93" cy="103" r="2.2" fill="#1e293b"/>
+      <circle cx="107" cy="103" r="2.2" fill="#1e293b"/>
+      <circle cx="88" cy="109" r="3" fill="#fda4af"/>
+      <circle cx="112" cy="109" r="3" fill="#fda4af"/>
+      <path d="M96 113 Q100 117 104 113" stroke="#e11d48" stroke-width="2" stroke-linecap="round"/>
+      <path d="M74 95 Q100 48 126 95 Q100 84 74 95 Z" fill="#38bdf8" stroke="#fde047" stroke-width="2.5"/>
+      <circle cx="100" cy="72" r="3.5" fill="#fde047"/>
+      <rect x="78" y="88" width="44" height="9" rx="4.5" fill="#ffffff"/>
+    </svg>
+
+    <!-- Снеговик (слева сверху) -->
+    <svg class="hero-snowman" viewBox="0 0 140 190" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="70" cy="145" r="36" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <circle cx="70" cy="96" r="26" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <circle cx="70" cy="58" r="19" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <path d="M52 74 Q70 81 88 74" stroke="#dc2626" stroke-width="7" stroke-linecap="round"/>
+      <path d="M78 76 L83 102" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/>
+      <path d="M56 42 L60 20 L80 20 L84 42 Z" fill="#94a3b8" stroke="#475569" stroke-width="2"/>
+      <circle cx="64" cy="54" r="2" fill="#0f172a"/>
+      <circle cx="76" cy="54" r="2" fill="#0f172a"/>
+      <polygon points="70,58 92,62 70,64" fill="#f97316"/>
+      <circle cx="70" cy="90" r="2.5" fill="#1e293b"/>
+      <circle cx="70" cy="103" r="2.5" fill="#1e293b"/>
+      <line x1="45" y1="94" x2="22" y2="76" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+      <line x1="95" y1="94" x2="118" y2="76" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Новогодний Зайчик с подарком (справа сверху) -->
+    <svg class="hero-bunny" viewBox="0 0 130 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="54" cy="36" rx="8" ry="26" transform="rotate(-10 54 36)" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+      <ellipse cx="54" cy="36" rx="4" ry="18" transform="rotate(-10 54 36)" fill="#fbcfe8"/>
+      <ellipse cx="76" cy="36" rx="8" ry="26" transform="rotate(10 76 36)" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+      <ellipse cx="76" cy="36" rx="4" ry="18" transform="rotate(10 76 36)" fill="#fbcfe8"/>
+      <ellipse cx="65" cy="122" rx="26" ry="32" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <circle cx="65" cy="74" r="21" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+      <circle cx="58" cy="71" r="2.2" fill="#0f172a"/>
+      <circle cx="72" cy="71" r="2.2" fill="#0f172a"/>
+      <polygon points="62,76 68,76 65,80" fill="#f472b6"/>
+      <rect x="47" y="106" width="36" height="30" rx="4" fill="#ef4444" stroke="#fde047" stroke-width="2"/>
+      <line x1="65" y1="106" x2="65" y2="136" stroke="#fde047" stroke-width="3"/>
+      <line x1="47" y1="121" x2="83" y2="121" stroke="#fde047" stroke-width="3"/>
+    </svg>
+
+    <span class="float-emoji e1">🎄</span>
+    <span class="float-emoji e2">🎁</span>
+    <span class="float-emoji e3">❄️</span>
+    <span class="float-emoji e4">🔔</span>
+    <span class="float-emoji e5">🎄</span>
+    <span class="float-emoji e6">✨</span>
+  </div>
+
+  <!-- Основной блок адвент-календаря -->
+  <main class="advent-shell">
+    <span class="corner-badge tl">🎄</span>
+    <span class="corner-badge tr">🎁</span>
+    <span class="corner-badge bl">⛄</span>
+    <span class="corner-badge br">🐇</span>
+
+    <header class="advent-header">
+      <h1>🎄 Новогодний Адвент-календарь</h1>
+      <p>Листай дни предпраздничной недели (21–27 декабря) и загружай отчёт своего класса!</p>
+    </header>
+
+    <div class="carousel-stage">
+      <button class="nav-arrow up" id="prevBtn" aria-label="Предыдущий день">▲</button>
+      <div class="carousel-track" id="carouselTrack"></div>
+      <button class="nav-arrow down" id="nextBtn" aria-label="Следующий день">▼</button>
+    </div>
+
+    <div class="dots-bar" id="dotsBar"></div>
+  </main>
+
+  <!-- Модальное окно с анимацией раскрытия новогоднего конверта -->
+  <div class="envelope-overlay" id="envelopeOverlay">
+    <div class="envelope-scene" id="envelopeScene">
+      <div class="envelope-back"></div>
+
+      <!-- Выезжающее письмо с заданием и формой загрузки на Яндекс.Диск -->
+      <div class="letter-sheet" id="letterSheet">
+        <div class="letter-top-bar">
+          <div class="letter-badge" id="letterDateLabel"></div>
+          <button class="close-letter" id="closeLetterBtn" aria-label="Закрыть">✕ Закрыть</button>
+        </div>
+
+        <h2 class="letter-title" id="letterTitle"></h2>
+        <div class="letter-desc" id="letterDesc"></div>
+
+        <div class="letter-report-box">
+          <strong>📸 Что нужно сдать:</strong>
+          <p id="letterReport"></p>
+        </div>
+
+        <!-- Блок загрузки отчёта -->
+        <div id="uploadSection" class="upload-section">
+          <div class="upload-title">🚀 Отправить отчёт на Яндекс.Диск школы</div>
+
+          <label class="field-label" for="classSelect">1. Выберите ваш класс:</label>
+          <select id="classSelect" class="form-control">
+            <option value="">— Нажмите, чтобы выбрать класс —</option>
+            <option value="5А">5А</option>
+            <option value="5Б">5Б</option>
+            <option value="5В">5В</option>
+            <option value="6А">6А</option>
+            <option value="6Б">6Б</option>
+            <option value="7А">7А</option>
+            <option value="7Б">7Б</option>
+            <option value="8А">8А</option>
+            <option value="8Б">8Б</option>
+            <option value="9А">9А</option>
+            <option value="9Б">9Б</option>
+            <option value="10 класс">10 класс</option>
+            <option value="11 класс">11 класс</option>
+          </select>
+
+          <label class="field-label" for="fileInput">2. Фото или видеоотчёт (можно несколько файлов):</label>
+          <input type="file" id="fileInput" class="file-input" accept="image/*,video/*" multiple>
+          <div class="file-hint" id="fileHint">Файлы не выбраны</div>
+
+          <label class="field-label" for="commentInput">3. Комментарий (метраж, кол-во дел, ответственный):</label>
+          <input type="text" id="commentInput" class="form-control" placeholder="Например: Длина цепочки 48 метров, 5А">
+
+          <div class="progress-wrap" id="progressWrap">
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Подготовка к загрузке...</div>
+          </div>
+
+          <button type="button" id="submitReportBtn" class="submit-btn">🎁 Загрузить фото / видеоотчёт класса</button>
+        </div>
+
+        <div id="closedDayBanner" class="closed-day-banner" style="display:none;">
+          🔒 День прошёл — загрузка отчёта закрыта
+        </div>
+      </div>
+
+      <div class="envelope-pocket">
+        <div class="pocket-label">✨ Новогодняя почта • 5–11 классы ✨</div>
+      </div>
+      <div class="envelope-flap" id="envelopeFlap">
+        <div class="wax-seal">❄️</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-msg" id="toastMsg"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
