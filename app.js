@@ -311,7 +311,7 @@ function uploadFileWithProgress(url, file, onProgress) {
     };
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) resolve();
-      else reject(new Error("Ошибка загрузки на Яндекс.Диск (" + xhr.status + ")"));
+      else reject(new Error("Ошибка загрузки (" + xhr.status + ")"));
     };
     xhr.onerror = () => reject(new Error("Сбой сети при отправке файла"));
     xhr.send(file);
@@ -341,7 +341,7 @@ async function handleReportSubmit() {
   pFill.style.width = "0%";
 
   try {
-    pText.textContent = "Подготовка папок на Яндекс.Диске...";
+    pText.textContent = "Подготовка папок ...";
 
     // Очищаем названия папок от недопустимых символов
     const safeDayFolder = selectedDay.folderName.replace(/[\\/:*?"<>|]/g, "-");
@@ -380,7 +380,7 @@ async function handleReportSubmit() {
     }
 
     pFill.style.width = "100%";
-    pText.textContent = "✅ Отчёт успешно загружен на Яндекс.Диск!";
+    pText.textContent = "✅ Отчёт о выполнении задания успешно отправлен!";
     showToast(`🎉 Отчёт класса ${className} успешно отправлен!`);
     document.getElementById("commentInput").value = "";
     setTimeout(() => closeEnvelope(), 1500);
