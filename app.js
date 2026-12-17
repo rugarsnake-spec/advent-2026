@@ -1,5 +1,5 @@
 // === НАСТРОЙКИ ===
-const YANDEX_TOKEN = "ВСТАВЬТЕ_СЮДА_ВАШ_ТОКЕН"; // начинается на y0_...
+const YANDEX_TOKEN = "y0__wgBEPCWnpsDGP6qVSDBvoarGjDP8-iwCCjWiehYeuq4rdWRv1zdKiYbAdg8";
 const DISK_ROOT = "app:"; // "app:" если токен только для папки приложения, или "disk:/Адвент_2026" если полный доступ
 const TEST_MODE = true;   // поменяйте на false перед запуском, чтобы дни открывались по датам
 
@@ -344,8 +344,8 @@ async function handleReportSubmit() {
     pText.textContent = "Подготовка папок на Яндекс.Диске...";
 
     // Очищаем названия папок от недопустимых символов
-    const safeDayFolder = selectedDay.folderName.replace(/[\/:*?"<>|]/g, "-");
-    const safeClassFolder = className.replace(/[\/:*?"<>|]/g, "-");
+    const safeDayFolder = selectedDay.folderName.replace(/[\\/:*?"<>|]/g, "-");
+    const safeClassFolder = className.replace(/[\\/:*?"<>|]/g, "-");
 
     // 1. Создаем корневую папку (если используется disk:/...), папку дня и папку класса
     if (DISK_ROOT !== "app:") {
