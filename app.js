@@ -1,7 +1,7 @@
 // === НАСТРОЙКИ ===
 const YANDEX_TOKEN = "y0__wgBEPCWnpsDGP6qVSDBvoarGjDP8-iwCCjWiehYeuq4rdWRv1zdKiYbAdg8";
 const DISK_ROOT = "app:"; // "app:" если токен только для папки приложения, или "disk:/Адвент_2026" если полный доступ
-const TEST_MODE = true;   // поменяйте на false перед запуском, чтобы дни открывались по датам
+const TEST_MODE = folse;   // поменяйте на false перед запуском, чтобы дни открывались по датам
 
 const DAYS_DATA = [
   {
